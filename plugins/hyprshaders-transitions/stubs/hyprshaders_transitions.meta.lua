@@ -1,0 +1,168 @@
+---@meta
+--- LuaLS type definitions for the `hyprshaders-transitions` Hyprland 0.57+ plugin.
+
+---@alias HL.HyprshadersTransitions.Effect
+---| "zoom-through"     # Staggered zoom: outgoing zooms 1->2.5 + Gaussian blur + fade; incoming zooms 0.5->1 + blur + fade
+---| "zoom-out"         # Outgoing shrinks 1->0.3 over incoming workspace
+---| "bend"             # 3D perspective cube-face hinge fold with directional shading & crease highlight
+---| "chromatic-portal" # Refractive RGB chromatic shockwave ring expanding/contracting from center
+
+---@alias HL.HyprshadersTransitions.Scope
+---| "windows"   # Only workspace windows transition; live wallpaper and top bar stay steady
+---| "workspace" # Wallpaper + windows transition; top & overlay layers (top bar) stay pinned on top
+---| "full"      # Entire composed output (including top bar) transitions like a full-screen video cut
+
+---@alias HL.HyprshadersTransitions.SpecialEffect
+---| "particle-scroll" # Sweeping micro-particle materialize (reveal) & dissolve (hide)
+---| "ember-dissolve"  # Organic FBM noise burn-in / burn-out with glowing molten edge
+---| "none"            # Use Hyprland's built-in special workspace animation
+
+---@alias HL.HyprshadersTransitions.WindowOpenEffect
+---| "holo-materialize" # Cyan-violet holographic laser scanline sweep with blueprint ghost phase-in
+---| "warp-bloom"       # Refractive RGB chromatic shockwave ring blooming outward into focus
+---| "ember-ignite"     # Organic FBM molten violet-cyan edge materialize
+---| "none"             # Use Hyprland's built-in window open animation
+
+---@alias HL.HyprshadersTransitions.WindowCloseEffect
+---| "ember-vaporize"       # Organic FBM plasma combustion dissolve with thermal lift and rising sparks
+---| "singularity-collapse" # Swirling refractive RGB gravitational vortex implosion with pinpoint flare
+---| "phase-shatter"        # Fluid horizontal holographic light-filament de-rez with chromatic dispersion
+---| "none"                 # Use Hyprland's built-in window close animation
+
+---@alias HL.HyprshadersTransitions.WindowFocusEffect
+---| "pulse-halo"  # Fast kinetic violet-cyan energy ring and crisp border flare blooming outward
+---| "prism-sweep" # Diagonal holographic glass sheen synchronized with a perimeter specular glint
+---| "none"        # Disabled
+
+---@alias HL.HyprshadersTransitions.WindowFullscreenEffect
+---| "shockwave-expand" # Chromatic triple-ring surge expanding to lock fullscreen edges or contracting on restore
+---| "prism-flash"      # Twin plasma arcs racing symmetrically around the window perimeter before converging
+---| "none"             # Disabled
+
+---@alias HL.HyprshadersTransitions.WindowFloatEffect
+---| "levitate-ripple" # Dual outward anti-gravity ripples on float; inward magnetic snap-in on re-tile
+---| "phase-ring"      # Three phase-offset harmonic RGB chromatic contour waves around the window border
+---| "none"            # Disabled
+
+---@alias HL.HyprshadersTransitions.WindowMoveWsEffect
+---| "portal-eject" # Localized elliptical chromatic aperture rift warping the departing window out
+---| "none"         # Disabled
+
+---@alias HL.HyprshadersTransitions.WindowEffect
+---| "flame-wrap" # Perimeter fire crest, soft outer halo, and molten ember border
+---| "none"       # Disabled (zero idle GPU work)
+
+---@alias HL.HyprshadersTransitions.FlameTarget
+---| "layer"  # Matching layer surfaces (e.g. `quickshell-notifications` overlay toasts; zero distraction & zero idle GPU cost)
+---| "window" # Focused regular window client
+---| "both"   # Both matching layer surfaces and focused window client
+---| "none"   # Disabled
+
+---@class HL.ConfigOpt.Plugin.HyprshadersTransitions
+---@field enabled? boolean Master enable for workspace, special-workspace, window action, and Flame Wrap effects (default: `true`)
+---@field effect? HL.HyprshadersTransitions.Effect Workspace switch transition effect (default: `"zoom-through"`)
+---@field scope? HL.HyprshadersTransitions.Scope Layer scope participating in workspace transitions (default: `"windows"`)
+---@field duration? number Total workspace transition duration in seconds, range `0.05..5.0` (default: `0.55`)
+---@field blur? number Peak Gaussian blur radius in CSS px for `zoom-through`, range `0.0..64.0` (default: `8.0`)
+---@field old_scale? number Outgoing workspace target scale for `zoom-through`, range `0.1..10.0` (default: `2.5`)
+---@field new_scale? number Incoming workspace starting scale for `zoom-through`, range `0.05..5.0` (default: `0.5`)
+---@field zoom_out_scale? number Outgoing workspace target scale for `zoom-out`, range `0.05..1.0` (default: `0.3`)
+---@field overlap? number Overlap delay fraction for `zoom-through` (`0.15 / 0.55`), range `0.0..0.7` (default: `0.2727`)
+---@field reverse_on_prev? boolean Reverse transition direction when switching to a lower workspace ID (default: `true`)
+---@field live_new? boolean Re-capture incoming workspace every frame instead of snapshotting once (default: `false`)
+---@field special_effect? HL.HyprshadersTransitions.SpecialEffect Special workspace reveal & hide transition (default: `"particle-scroll"`)
+---@field special_duration? number Special workspace transition duration in seconds, range `0.05..5.0` (default: `0.50`)
+---@field special_accent? string Accent hex color (`#RRGGBB`) for special-workspace particles/embers (default: `"#a78bfa"`)
+---@field window_open_effect? HL.HyprshadersTransitions.WindowOpenEffect Window launch/open shader transition (default: `"holo-materialize"`)
+---@field window_open_duration? number Window open transition duration in seconds, range `0.05..3.0` (default: `0.30`)
+---@field window_close_effect? HL.HyprshadersTransitions.WindowCloseEffect Window kill/close shader transition (default: `"ember-vaporize"`)
+---@field window_close_duration? number Window close transition duration in seconds, range `0.05..3.0` (default: `0.30`)
+---@field window_focus_effect? HL.HyprshadersTransitions.WindowFocusEffect Window focus switch kinetic overlay (default: `"pulse-halo"`)
+---@field window_focus_duration? number Window focus animation duration in seconds, range `0.05..3.0` (default: `0.28`)
+---@field window_fullscreen_effect? HL.HyprshadersTransitions.WindowFullscreenEffect Window maximize/fullscreen toggle overlay (default: `"shockwave-expand"`)
+---@field window_fullscreen_duration? number Window fullscreen animation duration in seconds, range `0.05..3.0` (default: `0.32`)
+---@field window_float_effect? HL.HyprshadersTransitions.WindowFloatEffect Window tile/float toggle overlay (default: `"levitate-ripple"`)
+---@field window_float_duration? number Window float/tile animation duration in seconds, range `0.05..3.0` (default: `0.32`)
+---@field window_move_ws_effect? HL.HyprshadersTransitions.WindowMoveWsEffect Window send-to-workspace departure portal effect (default: `"portal-eject"`)
+---@field window_move_ws_duration? number Window move-to-workspace animation duration in seconds, range `0.05..3.0` (default: `0.30`)
+---@field window_accent? string Primary accent hex color (`#RRGGBB`) for window action shaders (default: `"#a78bfa"`)
+---@field window_accent_secondary? string Secondary accent hex color (`#RRGGBB`) for window action shaders (default: `"#38bdf8"`)
+---@field window_effect? HL.HyprshadersTransitions.WindowEffect Master enable for Flame Wrap effect (default: `"flame-wrap"`)
+---@field flame_target? HL.HyprshadersTransitions.FlameTarget Surface target for Flame Wrap (default: `"layer"`)
+---@field flame_layer_regex? string ECMAScript regex matching layer surface namespaces for Flame Wrap (default: `"^quickshell-notifications$"`)
+---@field flame_color? string Flame Wrap base hex color (`#RRGGBB`) (default: `"#4f8aff"`)
+---@field flame_intensity? number Top flame crest brightness/opacity, range `0.0..3.0` (default: `0.40`)
+---@field flame_spread? number Soft outer glow halo spread in CSS px, range `1.0..120.0` (default: `17.0`)
+---@field flame_smoke? number Volumetric smoke intensity, range `0.0..4.0` (default: `0.0`)
+---@field flame_ember? number Perimeter ember hairline & halo glow intensity, range `0.0..4.0` (default: `1.00`)
+---@field flame_scorch? number Dark scorch halo contrast around border, range `0.0..3.0` (default: `0.0`)
+---@field flame_sparks? number Rising sparks intensity (`0` disables sparks), range `0.0..3.0` (default: `0.0`)
+---@field flame_spark_speed? number Rising spark speed, range `0.01..4.0` (default: `1.00`)
+---@field flame_spark_density? number Rising spark density, range `0.1..5.0` (default: `1.00`)
+---@field flame_spark_size? number Rising spark radius multiplier, range `0.1..3.0` (default: `0.35`)
+---@field flame_turbulence? number Fire/wave turbulence warp strength, range `0.0..3.0` (default: `0.11`)
+---@field flame_turbulence_scale? number Noise frequency multiplier, range `0.1..5.0` (default: `0.75`)
+---@field flame_turbulence_reach? number Side/smoke turbulence reach in CSS px, range `0.0..200.0` (default: `10.0`)
+---@field flame_radius? number Rounded-rectangle corner radius in CSS px, range `0.0..80.0` (default: `20.0`)
+---@field flame_speed? number Flame animation speed multiplier, range `0.01..5.0` (default: `0.35`)
+---@field flame_height? number Top-edge flame crest height in CSS px, range `2.0..500.0` (default: `68.0`)
+---@field flame_scale? number Noise detail (`0.05` = velvety smooth mist, higher = sharper tongues), range `0.0..3.0` (default: `0.05`)
+---@field flame_rim? number Sharp border rim highlight intensity, range `0.0..3.0` (default: `0.0`)
+
+---@class HL.ConfigOpt.Plugin
+---@field hyprshaders_transitions? HL.ConfigOpt.Plugin.HyprshadersTransitions
+---@field [string] table<string, any>
+
+---@class HL.ConfigOpt
+---@field plugin? HL.ConfigOpt.Plugin
+
+---@class HL.ConfigValueTypes
+---@field ['plugin.hyprshaders_transitions.enabled'] boolean
+---@field ['plugin.hyprshaders_transitions.effect'] HL.HyprshadersTransitions.Effect
+---@field ['plugin.hyprshaders_transitions.scope'] HL.HyprshadersTransitions.Scope
+---@field ['plugin.hyprshaders_transitions.duration'] number
+---@field ['plugin.hyprshaders_transitions.blur'] number
+---@field ['plugin.hyprshaders_transitions.old_scale'] number
+---@field ['plugin.hyprshaders_transitions.new_scale'] number
+---@field ['plugin.hyprshaders_transitions.zoom_out_scale'] number
+---@field ['plugin.hyprshaders_transitions.overlap'] number
+---@field ['plugin.hyprshaders_transitions.reverse_on_prev'] boolean
+---@field ['plugin.hyprshaders_transitions.live_new'] boolean
+---@field ['plugin.hyprshaders_transitions.special_effect'] HL.HyprshadersTransitions.SpecialEffect
+---@field ['plugin.hyprshaders_transitions.special_duration'] number
+---@field ['plugin.hyprshaders_transitions.special_accent'] string
+---@field ['plugin.hyprshaders_transitions.window_open_effect'] HL.HyprshadersTransitions.WindowOpenEffect
+---@field ['plugin.hyprshaders_transitions.window_open_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_close_effect'] HL.HyprshadersTransitions.WindowCloseEffect
+---@field ['plugin.hyprshaders_transitions.window_close_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_focus_effect'] HL.HyprshadersTransitions.WindowFocusEffect
+---@field ['plugin.hyprshaders_transitions.window_focus_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_fullscreen_effect'] HL.HyprshadersTransitions.WindowFullscreenEffect
+---@field ['plugin.hyprshaders_transitions.window_fullscreen_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_float_effect'] HL.HyprshadersTransitions.WindowFloatEffect
+---@field ['plugin.hyprshaders_transitions.window_float_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_move_ws_effect'] HL.HyprshadersTransitions.WindowMoveWsEffect
+---@field ['plugin.hyprshaders_transitions.window_move_ws_duration'] number
+---@field ['plugin.hyprshaders_transitions.window_accent'] string
+---@field ['plugin.hyprshaders_transitions.window_accent_secondary'] string
+---@field ['plugin.hyprshaders_transitions.window_effect'] HL.HyprshadersTransitions.WindowEffect
+---@field ['plugin.hyprshaders_transitions.flame_target'] HL.HyprshadersTransitions.FlameTarget
+---@field ['plugin.hyprshaders_transitions.flame_layer_regex'] string
+---@field ['plugin.hyprshaders_transitions.flame_color'] string
+---@field ['plugin.hyprshaders_transitions.flame_intensity'] number
+---@field ['plugin.hyprshaders_transitions.flame_spread'] number
+---@field ['plugin.hyprshaders_transitions.flame_smoke'] number
+---@field ['plugin.hyprshaders_transitions.flame_ember'] number
+---@field ['plugin.hyprshaders_transitions.flame_scorch'] number
+---@field ['plugin.hyprshaders_transitions.flame_sparks'] number
+---@field ['plugin.hyprshaders_transitions.flame_spark_speed'] number
+---@field ['plugin.hyprshaders_transitions.flame_spark_density'] number
+---@field ['plugin.hyprshaders_transitions.flame_spark_size'] number
+---@field ['plugin.hyprshaders_transitions.flame_turbulence'] number
+---@field ['plugin.hyprshaders_transitions.flame_turbulence_scale'] number
+---@field ['plugin.hyprshaders_transitions.flame_turbulence_reach'] number
+---@field ['plugin.hyprshaders_transitions.flame_radius'] number
+---@field ['plugin.hyprshaders_transitions.flame_speed'] number
+---@field ['plugin.hyprshaders_transitions.flame_height'] number
+---@field ['plugin.hyprshaders_transitions.flame_scale'] number
+---@field ['plugin.hyprshaders_transitions.flame_rim'] number

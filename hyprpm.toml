@@ -1,0 +1,25 @@
+[repository]
+name = "hypr-plugins"
+authors = ["jesseconis"]
+commit_pins = []
+
+[hyprshaders-transitions]
+description = "Dual-scene GPU workspace transitions, special workspace effects, window action shaders, and notification Flame Wrap for Hyprland"
+authors = ["jesseconis"]
+output = "plugins/hyprshaders-transitions/build/hyprshaders-transitions.so"
+build = [
+    "cmake -S plugins/hyprshaders-transitions -B plugins/hyprshaders-transitions/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_SHOWCASE=OFF",
+    "cmake --build plugins/hyprshaders-transitions/build -j",
+]
+
+# Additional plugins in this monorepo can be registered by adding new
+# [<plugin-name>] sections below, e.g.:
+#
+# [my-plugin]
+# description = "Short description of the plugin"
+# authors = ["jesseconis"]
+# output = "plugins/my-plugin/build/my-plugin.so"
+# build = [
+#     "cmake -S plugins/my-plugin -B plugins/my-plugin/build -DCMAKE_BUILD_TYPE=Release",
+#     "cmake --build plugins/my-plugin/build -j",
+# ]

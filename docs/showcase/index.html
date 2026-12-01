@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HyprShaders Transitions — Interactive GPU Showcase &amp; Config Studio</title>
+  <meta name="description" content="Interactive WebGL2 playground, static 60fps showcase, and Lua config builder for the hyprshaders-transitions Hyprland plugin." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>HyprShaders <span class="accent">Transitions</span></h1>
+        <p class="subtitle">Native Hyprland GLSL ES 3.00 Plugin · Live WebGL2 Showcase &amp; Lua Config Studio</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnQuickStart">Quick Start</button>
+      <button class="btn btn-ghost" id="btnCompare" disabled>Compare (<span id="cntCompare">0</span>)</button>
+      <button class="btn btn-primary" id="btnCopyLua">Build hyprland.lua</button>
+    </div>
+  </header>
+
+  <!-- Collapsible Quick Start / Installation & Usage Guide -->
+  <section class="quickstart hidden" id="quickStart">
+    <div class="qs-grid">
+      <div class="qs-card">
+        <h3>1. Build &amp; Load Plugin</h3>
+        <pre class="code-box">./scripts/build-plugin.sh
+hyprctl plugin load "$(pwd)/plugin/build/hyprshaders-transitions.so"</pre>
+      </div>
+      <div class="qs-card">
+        <h3>2. Preview Locally While Developing</h3>
+        <pre class="code-box"># Regenerate static WebM + filmstrips &amp; serve studio:
+./scripts/build-showcase.sh --serve
+# Fast shader-edit reload (verbatim GLSL -> WebGL2 in &lt;1s):
+./scripts/build-showcase.sh --manifest-only</pre>
+      </div>
+      <div class="qs-card">
+        <h3>3. Build Your Lua Config</h3>
+        <p class="qs-text">Click <strong>Use in Config</strong> on any effect card (one per action), tweak duration or accent colors in the <strong>Live WebGL2 Inspector</strong>, then click <strong>Build hyprland.lua</strong> to copy a ready-to-paste config block.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="cat-pills" id="categoryPills"></div>
+
+    <div class="view-controls">
+      <div class="segmented" id="cardViewMode">
+        <button data-mode="video" class="active">Static Video</button>
+        <button data-mode="filmstrip">Filmstrip</button>
+        <button data-mode="poster">Poster</button>
+      </div>
+      <label class="toggle-chip">
+        <input type="checkbox" id="chkAutoplayAll" checked />
+        <span>Auto-play cards</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- Live WebGL2 Interactive Playground / Inspector -->
+  <section class="inspector hidden" id="inspector">
+    <div class="inspector-header">
+      <div>
+        <div class="inspector-badges" id="inspBadges"></div>
+        <h2 id="inspTitle">Effect</h2>
+        <p id="inspDesc" class="insp-desc"></p>
+      </div>
+      <div class="inspector-header-actions">
+        <button class="btn btn-ghost" id="btnInspSelectCfg">Use in Config</button>
+        <button class="btn btn-ghost" id="btnCloseInspector">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="inspector-body">
+      <div class="stage-wrap">
+        <canvas id="glCanvas" width="1280" height="720"></canvas>
+        <div class="stage-hud">
+          <span id="hudProgress">t = 0.00</span>
+          <span id="hudDirection">Forward</span>
+          <span id="hudSource">WebGL2 · Verbatim C++ GLSL ES 3.00</span>
+        </div>
+      </div>
+
+      <aside class="controls-panel">
+        <div class="control-block">
+          <div class="control-row">
+            <button class="btn btn-primary" id="btnPlayPause">Pause</button>
+            <button class="btn btn-ghost" id="btnReplay">Replay</button>
+            <button class="btn btn-ghost hidden" id="btnToggleDir">Toggle Direction</button>
+          </div>
+
+          <label class="slider-label">
+            <span>Timeline Scrubber</span>
+            <code id="lblScrub">0%</code>
+          </label>
+          <input type="range" id="rngScrub" min="0" max="1000" value="0" />
+
+          <div class="speed-row">
+            <span>Speed</span>
+            <div class="segmented small" id="speedSeg">
+              <button data-speed="0.25">0.25×</button>
+              <button data-speed="0.5">0.5×</button>
+              <button data-speed="1" class="active">1×</button>
+            </div>
+            <label class="toggle-chip compact">
+              <input type="checkbox" id="chkLoop" checked />
+              <span>Loop</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <h3>Live Uniforms</h3>
+          <label class="slider-label">
+            <span>Duration</span>
+            <code id="lblDuration">0.35s</code>
+          </label>
+          <input type="range" id="rngDuration" min="0.10" max="1.50" step="0.02" value="0.35" />
+
+          <div class="color-row">
+            <label>Primary Accent <input type="color" id="colAccent1" value="#a78bfa" /></label>
+            <label>Secondary Accent <input type="color" id="colAccent2" value="#38bdf8" /></label>
+          </div>
+
+          <div id="extraUniforms"></div>
+        </div>
+
+        <div class="control-block">
+          <div class="control-row spread">
+            <h3>hyprland.lua Snippet</h3>
+            <button class="btn btn-ghost small" id="btnCopySingleLua">Copy</button>
+          </div>
+          <pre class="code-box" id="luaSnippet"></pre>
+        </div>
+      </aside>
+    </div>
+
+    <div class="filmstrip-bar">
+      <span class="filmstrip-label">Static Headless-EGL 5-Frame Filmstrip (1:1 parity with native plugin)</span>
+      <img id="inspFilmstrip" alt="5-frame filmstrip" />
+    </div>
+  </section>
+
+  <!-- Side-by-Side Synchronized WebGL2 Compare Stage -->
+  <section class="compare-stage hidden" id="compareStage">
+    <div class="inspector-header">
+      <div>
+        <h2>Side-by-Side Synchronized WebGL2 Comparison</h2>
+        <p class="insp-desc">All selected effects run live in lockstep from the same scrubbed timeline.</p>
+      </div>
+      <div class="inspector-header-actions">
+        <button class="btn btn-primary" id="btnCmpPlayPause">Pause</button>
+        <button class="btn btn-ghost" id="btnCmpReplay">Replay</button>
+        <div class="segmented small" id="cmpSpeedSeg">
+          <button data-speed="0.25">0.25×</button>
+          <button data-speed="0.5">0.5×</button>
+          <button data-speed="1" class="active">1×</button>
+        </div>
+        <button class="btn btn-ghost" id="btnCloseCompare">✕ Close</button>
+      </div>
+    </div>
+    <div class="compare-scrub">
+      <input type="range" id="rngCmpScrub" min="0" max="1000" value="0" />
+      <code id="lblCmpScrub">0%</code>
+    </div>
+    <div class="compare-grid" id="compareGrid"></div>
+  </section>
+
+  <main class="gallery" id="gallery">
+    <div class="loading-banner">Loading manifest.json &amp; GLSL ES 3.00 shaders…</div>
+  </main>
+
+  <footer class="site-footer">
+    <span>Powered by single-source C++ GLSL ES 3.00 shaders · <code>EffectRegistry.hpp</code> → <code>manifest.json</code></span>
+    <span id="footerStats"></span>
+  </footer>
+
+  <!-- Lua Config Export Dialog -->
+  <dialog id="exportDialog" class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">hyprland.lua Config</h3>
+      <button class="btn btn-ghost" id="btnCloseModal">✕</button>
+    </div>
+    <textarea id="modalText" readonly></textarea>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnModalCopy">Copy to Clipboard</button>
+      <span id="modalStatus" class="modal-status"></span>
+    </div>
+  </dialog>
+
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

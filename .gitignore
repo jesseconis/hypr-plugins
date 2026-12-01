@@ -1,0 +1,11 @@
+# Plugin build outputs
+plugins/*/build/
+build/
+*.so
+
+# Generated promo reels & portrait fixtures (regenerable via scripts/build-promo.sh)
+docs/showcase/promo/
+docs/showcase/fixtures-portrait/
+
+# Editor / OS
+.DS_Store
